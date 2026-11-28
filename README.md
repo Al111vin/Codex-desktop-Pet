@@ -1,12 +1,16 @@
-# 绮白 · Qibai Desktop Pet
+# Codex desktop Pet
+
+**简体中文** · [English](README.en.md)
+
+**[下载 Windows 便携包](https://github.com/Al111vin/Codex-desktop-Pet/releases/latest/download/Qibai-Windows.zip)** · [接入自己的 Codex 聊天](docs/INSTALL.md#pair-codex)
+
+解压 `Qibai-Windows.zip`，双击 `Qibai.exe`，绮白就会出现在桌面上。Windows 本机的 Codex 活动会自动读取；如果想让她在 Mac 上某个聊天完成任务时提醒你，再按教程配对。
 
 绮白是一只住在 Windows 桌面上的白发龙女。把鼠标停在她身上，她会微笑着张开双臂；拖动她时，她会面朝你振翅飞起来。把她连到自己的 Codex 聊天，还可以让她在一轮任务完成时挥手提醒你。
 
 <img src="docs/qibai-preview.webp" alt="绮白眨眼、微笑张开双臂，再向你挥手" width="300">
 
 ## 先玩起来
-
-**[下载 Windows 便携包](https://github.com/Al111vin/qibai-desktop-pet/releases/latest/download/Qibai-Windows.zip)**，解压后双击 `Qibai.exe`。只养桌宠的话，到这里就装好了。
 
 **从源码启动**时，在 Windows 上解压或克隆本仓库，在仓库根目录打开 PowerShell，运行下面两行。构建脚本使用 Windows 上的 .NET Framework 编译器，角色素材随仓库提供。
 
@@ -27,7 +31,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1
 
 **只用 Windows** 时，绮白可以读取本机 Codex 的任务活动。本机没有可用的 Codex 数据时，也可以照常使用角色互动。
 
-**Mac 上跑任务，Windows 上收提醒** 时，先选一个 Mac 上的 Codex 聊天，再用两台设备上的同一份个人 OneDrive 配对。绮白显示这一条聊天的进度。两台设备在同一局域网时可以直连；想在不同网络也尽快收到提醒，可以自行启用 ntfy.sh 的端到端加密完成通知。
+**Mac 上跑任务，Windows 上收提醒** 时，在 Mac 用 `python3 mac/qibai_bridge.py --list-channels` 找到目标聊天的 UUID，在 Windows 配对，然后回到 Mac 启动同步。两台设备使用同一个个人 OneDrive 账号。同一局域网内可以直连，跨网络时也可以启用 ntfy.sh 的端到端加密完成通知。
 
 [安装、配对、试发第一条提醒及卸载](docs/INSTALL.md)
 

@@ -1,4 +1,8 @@
-# 安装绮白
+# Codex desktop Pet 安装与配对
+
+**简体中文** · [English](INSTALL.en.md) · [返回项目首页](../README.md)
+
+**[下载 Windows 便携包](https://github.com/Al111vin/Codex-desktop-Pet/releases/latest/download/Qibai-Windows.zip)**。只想使用桌宠或查看 Windows 本机的 Codex 活动，完成第 1 步即可。要让绮白在 Mac 上选定的聊天完成任务时提醒你，请从[查找聊天并配对](#pair-codex)继续。
 
 ## 1. 在 Windows 上启动桌宠
 
@@ -14,6 +18,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1 -SelfTes
 
 桌面出现绮白后，试着摸摸她的头，或者按住她拖到桌面另一边。隐藏到托盘后，单击系统托盘里的绮白图标即可恢复。只想用桌宠互动或本机 Codex 提醒，可以在这里结束。本机任务活动依赖 Codex 的本地记录；菜单里的额度依赖该设备已登录的 Codex 能返回对应数据。
 
+<a name="pair-codex" id="pair-codex"></a>
+
 ## 2. 在 Mac 上找到自己的聊天
 
 跨设备配对需要两台电脑登录**同一个个人 OneDrive**。Windows 负责显示绮白，Mac 负责读取你选择的那一条 Codex 聊天。Mac 需要已登录的图形桌面会话和 Python 3.9 或更新版本。后台程序仅使用 Python 标准库和 macOS 自带的加密库。
@@ -25,7 +31,7 @@ python3 --version
 python3 mac/qibai_bridge.py --list-channels
 ```
 
-从列表中找到目标聊天，记下对应的 UUID。列表只显示在本机终端。若 Codex 数据保存在自定义目录，给列出频道和后面的安装命令都加上 `--codex-home "/实际的 Codex 数据目录"`。需要连接的是在这台 Mac 上实际运行并保存记录的聊天。
+从列表中找到目标聊天，复制这一行**第一列的 UUID**。列表只显示在本机终端。若 Codex 数据保存在自定义目录，给列出频道和后面的安装命令都加上 `--codex-home "/实际的 Codex 数据目录"`。需要连接的是在这台 Mac 上实际运行并保存记录的聊天。
 
 ## 3. 在 Windows 上配对
 
@@ -48,12 +54,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup-channel.ps1 
 
 ## 4. 在 Mac 上启用后台同步
 
-回到第 2 步的 Mac 终端，运行下面三行，粘贴同一个 UUID。安装器在当前用户下登记配对，并安装一个登录后自动运行的 LaunchAgent。
+回到第 2 步的 Mac 终端，把下面引号里的文字替换为同一个 UUID，再运行这条命令。安装器在当前用户下登记配对，并安装一个登录后自动运行的 LaunchAgent。
 
 ```sh
-echo '粘贴刚才的聊天 UUID，然后回车'
-read -r channel
-python3 mac/qibai_bridge.py --install --thread-id "$channel"
+python3 mac/qibai_bridge.py --install --thread-id "在此粘贴聊天 UUID"
 ```
 
 如果有多个 OneDrive 目录，给上面的安装命令加 `--onedrive "$HOME/Library/CloudStorage/OneDrive-Personal"`，按实际位置调整。安装器会把配对导入当前用户的私有目录，后续可以关闭终端。查看服务状态：
