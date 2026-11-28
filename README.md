@@ -6,7 +6,7 @@
 
 ## 先玩起来
 
-**使用 Windows 便携包**时，解压 `Qibai-Windows.zip`，双击 `Qibai.exe`。只养桌宠的话，到这里就装好了。
+**[下载 Windows 便携包](https://github.com/Al111vin/qibai-desktop-pet/releases/latest/download/Qibai-Windows.zip)**，解压后双击 `Qibai.exe`。只养桌宠的话，到这里就装好了。
 
 **从源码启动**时，在 Windows 上解压或克隆本仓库，在仓库根目录打开 PowerShell，运行下面两行。构建脚本使用 Windows 上的 .NET Framework 编译器，角色素材随仓库提供。
 
