@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: AssemblyTitle("绮白桌宠")]
 [assembly: AssemblyProduct("绮白桌宠")]
 [assembly: AssemblyDescription("绮白独立桌宠")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
 
 namespace QibaiDesktop
 {
@@ -228,6 +228,7 @@ namespace QibaiDesktop
             bool test = args.Length == 2 && args[0] == "--self-test";
             bool qa = args.Length == 2 && args[0] == "--qa";
             bool startInTray = args.Length == 1 && args[0] == "--tray";
+            bool fromCodex = args.Length == 1 && args[0] == StartWithCodex.LaunchArgument;
             try
             {
                 if (test)
@@ -235,14 +236,14 @@ namespace QibaiDesktop
                     SelfTest(Path.GetFullPath(args[1]));
                     return 0;
                 }
-                if (args.Length != 0 && !qa && !startInTray) throw new ArgumentException("启动参数无效。");
+                if (args.Length != 0 && !qa && !startInTray && !fromCodex) throw new ArgumentException("启动参数无效。");
                 if (qa) data = Path.GetFullPath(args[1]);
                 bool first;
                 string instance = InstanceName(data);
                 using (var restore = new EventWaitHandle(false,EventResetMode.AutoReset,instance+".Restore"))
                 using (var mutex = new Mutex(true, instance, out first))
                 {
-                    if (!first) { if (!startInTray) restore.Set(); return 0; }
+                    if (!first) { if (!startInTray && !fromCodex) restore.Set(); return 0; }
                     try
                     {
                         Native.EnableDpi();

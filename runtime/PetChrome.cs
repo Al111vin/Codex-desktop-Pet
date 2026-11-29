@@ -127,6 +127,14 @@ namespace QibaiDesktop
                 id="check";
             }
             e.Graphics.SmoothingMode=SmoothingMode.AntiAlias;
+            if(id=="codex-start"){
+                float box=Px(15),x=Px(20)-box/2,y=(item.Height-box)/2;
+                using(var outline=ChromePalette.Round(x,y,box,box,Px(3)))
+                using(var pen=new Pen(c.Muted,Scale))e.Graphics.DrawPath(pen,outline);
+                var state=((ToolStripMenuItem)item).CheckState;
+                if(state==CheckState.Unchecked)return;
+                id=state==CheckState.Checked?"check":"minus";
+            }
             ChromePalette.Glyph(e.Graphics,id,Px(20),item.Height/2f,.95f*Scale,item.Enabled?c.Text:c.Muted);
         }
     }

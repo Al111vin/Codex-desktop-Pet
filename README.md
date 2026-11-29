@@ -1,54 +1,58 @@
 # Codex desktop Pet
 
-**简体中文** · [English](README.en.md)
+**English** · [简体中文](README.zh-CN.md)
 
-**[下载 Windows 便携包](https://github.com/Al111vin/Codex-desktop-Pet/releases/latest/download/Qibai-Windows.zip)** · [接入自己的 Codex 聊天](docs/INSTALL.md#pair-codex)
+Qibai is a white-haired dragon girl who lives on your Windows desktop. Hover over her for a hug, drag her to watch her fly, or let her wave when your Codex chat finishes a task.
 
-解压 `Qibai-Windows.zip`，双击 `Qibai.exe`，绮白就会出现在桌面上。Windows 本机的 Codex 活动会自动读取；如果想让她在 Mac 上某个聊天完成任务时提醒你，再按教程配对。
+**[Download Qibai for Windows](https://github.com/Al111vin/Codex-desktop-Pet/releases/latest/download/Qibai-Windows.zip)**
 
-绮白是一只住在 Windows 桌面上的白发龙女。把鼠标停在她身上，她会微笑着张开双臂；拖动她时，她会面朝你振翅飞起来。把她连到自己的 Codex 聊天，还可以让她在一轮任务完成时挥手提醒你。
+Extract the ZIP and double-click `Qibai.exe`. To switch the menus to English, right-click Qibai and choose **语言 / Language → English**.
 
-<img src="docs/qibai-preview.webp" alt="绮白眨眼、微笑张开双臂，再向你挥手" width="300">
+To launch Qibai when you open the Codex desktop app on Windows, right-click her and select **Start with Codex**. This option is off by default.
 
-## 先玩起来
+**[Connect your own Codex chat on Mac](docs/INSTALL.en.md#pair-codex)**
 
-**从源码启动**时，在 Windows 上解压或克隆本仓库，在仓库根目录打开 PowerShell，运行下面两行。构建脚本使用 Windows 上的 .NET Framework 编译器，角色素材随仓库提供。
+Choose a chat on your Mac, pair it with Qibai on Windows, and try your first completion alert. If you use Codex on Windows, Qibai picks up local activity automatically.
+
+<img src="docs/qibai-preview.webp" alt="Qibai blinks, smiles and opens her arms, then waves." width="300">
+
+## Things to try
+
+| On your desktop | What Qibai does |
+| --- | --- |
+| Leave her idle | Breathes gently, sways her tail, and occasionally blinks, tilts her head, straightens a sleeve, or flutters her wings |
+| Hover over her, then move away | Smiles, opens her arms for a hug, and slowly lowers them when you leave |
+| Tap her head or a wing | Tilts her head and closes her eyes, or gives her wings a little flutter |
+| Drag her, then let go | Flies facing you and settles back onto the desktop |
+| Open the panel at her feet or right-click | Check tasks, change her size or menu language, or hide her in the system tray |
+
+## How Codex pairing works
+
+**On Windows**, Qibai reads task activity from local Codex records when available. You can also use her as a standalone pet.
+
+**Across Mac and Windows**, select one Codex chat that runs on your Mac. Both devices use the same personal OneDrive account for pairing and status updates. They can also connect directly on the same local network. For quicker completion alerts across different networks, you can opt in to an end-to-end encrypted relay through ntfy.sh. [Installation, pairing, first alert, and removal](docs/INSTALL.en.md)
+
+## Where your data goes
+
+| Location | Data |
+| --- | --- |
+| Windows | Pet settings, local Codex activity, the selected Mac chat, and a record of alerts already shown |
+| Mac | The position last read in the selected chat, pairing settings, and relay delivery status |
+| Your personal OneDrive | Pairing files, chat and turn IDs, timestamps, status, and short progress labels |
+| ntfy.sh, if enabled | Encrypted completion signals. The service can see connection IP addresses, timing, and a topic name derived from the pairing key. |
+
+The Mac maps activity to preset labels such as “running or checking tests” before syncing. Qibai keeps chat text and command output out of its updates. The pairing file in OneDrive contains the key, so keep that folder private.
+
+## Build from source
+
+On Windows, clone or extract the source and open PowerShell in the folder containing this README. The build uses the Windows .NET Framework compiler and bundles the included artwork.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1
 .\build\Qibai.exe
 ```
 
-| 在桌面上试一试 | 绮白的反应 |
-| --- | --- |
-| 把鼠标移开，等她自己活动 | 轻轻呼吸、摆尾，偶尔眨眼、歪头、理袖口或扇翅 |
-| 把鼠标停在她身上，再移开 | 微笑着张开手臂，保持拥抱，移开后慢慢收手 |
-| 点击头顶或翅膀 | 摸头时歪头眯眼，碰翅膀时轻轻扇动 |
-| 按住角色拖动，再松手 | 正面飞行，松手后落回桌面 |
-| 展开脚下的任务面板或右键菜单 | 查看任务、调大小、切换中英文、隐藏到系统托盘 |
-
-## 接入自己的 Codex 聊天
-
-**只用 Windows** 时，绮白可以读取本机 Codex 的任务活动。本机没有可用的 Codex 数据时，也可以照常使用角色互动。
-
-**Mac 上跑任务，Windows 上收提醒** 时，在 Mac 用 `python3 mac/qibai_bridge.py --list-channels` 找到目标聊天的 UUID，在 Windows 配对，然后回到 Mac 启动同步。两台设备使用同一个个人 OneDrive 账号。同一局域网内可以直连，跨网络时也可以启用 ntfy.sh 的端到端加密完成通知。
-
-[安装、配对、试发第一条提醒及卸载](docs/INSTALL.md)
-
-## 数据会去哪里
-
-| 位置 | 内容 |
-| --- | --- |
-| Windows 本机 | 角色设置、本机 Codex 活动、选中的远程频道、已提醒记录 |
-| Mac 本机 | 对所选聊天的读取进度、配对配置、中继发送状态 |
-| 你自己的个人 OneDrive | 两台设备的配对文件，以及频道和轮次标识、时间、状态、预设的简短进度说明 |
-| ntfy.sh（主动启用后） | 加密的完成信号。服务能够看到连接 IP、发送时间和一个由密钥派生的频道名 |
-
-Mac 在本机把活动归类为“正在运行或核对测试”等预设说明。原始聊天正文、命令输出和配对密钥都不会发往 ntfy.sh。配对文件中的密钥可供拥有该文件的人读取，请将同步目录保存在自己的私人空间。
-
-## 开发与验证
-
-Windows 窗体和动画代码在 `runtime/`，发布用角色帧在 `assets/`，Mac 同步器在 `mac/`。桌宠自检可随构建运行。下面的 Python 测试只用临时生成的配对和会话数据；其中协议测试需要在测试环境安装 `cryptography`。
+The Windows app and animations are in `runtime/`, the artwork is in `assets/`, and the Mac bridge is in `mac/`. The Python tests create temporary chats and pairing data. Install `cryptography` in your test environment for the protocol tests.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1 -SelfTest
@@ -56,4 +60,4 @@ python -B -m unittest discover -s mac -p "test_*.py"
 python -B -m unittest discover -s tests -p "test_*.py"
 ```
 
-绮白是独立的社区桌宠项目，与 OpenAI 无隶属关系。
+Qibai is an independent community project with no affiliation with OpenAI.

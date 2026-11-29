@@ -1,6 +1,6 @@
 # Codex desktop Pet 安装与配对
 
-**简体中文** · [English](INSTALL.en.md) · [返回项目首页](../README.md)
+**简体中文** · [English](INSTALL.en.md) · [中文项目介绍](../README.zh-CN.md)
 
 **[下载 Windows 便携包](https://github.com/Al111vin/Codex-desktop-Pet/releases/latest/download/Qibai-Windows.zip)**。只想使用桌宠或查看 Windows 本机的 Codex 活动，完成第 1 步即可。要让绮白在 Mac 上选定的聊天完成任务时提醒你，请从[查找聊天并配对](#pair-codex)继续。
 
@@ -17,6 +17,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1 -SelfTes
 ```
 
 桌面出现绮白后，试着摸摸她的头，或者按住她拖到桌面另一边。隐藏到托盘后，单击系统托盘里的绮白图标即可恢复。只想用桌宠互动或本机 Codex 提醒，可以在这里结束。本机任务活动依赖 Codex 的本地记录；菜单里的额度依赖该设备已登录的 Codex 能返回对应数据。
+
+### 可选 · 随 Codex 启动
+
+这个选项**默认关闭**。右键绮白，勾选 **随 Codex 启动**。下次从 Windows 开始菜单或任务栏上的快捷方式启动已安装的 Codex 桌面应用，绮白也会启动。只用 Codex 命令行时，可以手动打开 `Qibai.exe`。
+
+要关闭联动，右键绮白，取消勾选 **随 Codex 启动**。如果启用后要移动便携包文件夹，请先退出绮白，移动后从新位置打开 `Qibai.exe`，再勾选 **随 Codex 启动**，以更新启动路径。
 
 <a name="pair-codex" id="pair-codex"></a>
 
@@ -80,7 +86,8 @@ python3 mac/qibai_bridge.py --status
 - **后来想开启跨网提醒**：在 Windows 为该频道运行带 `-EnableRelay` 的配对命令，等个人 OneDrive 同步，再在 Mac 运行 `python3 mac/qibai_bridge.py --enable-relay`。
 - **关闭跨网提醒**：在 Windows 将同一条命令中的 `-EnableRelay` 换成 `-DisableRelay`，并在 Mac 运行 `python3 mac/qibai_bridge.py --disable-relay`。Mac 本机的关闭开关在后台读不到 OneDrive 授权文件时也有效。局域网和 OneDrive 仍可用于同步。
 - **停用 Mac 后台服务**：在 Mac 运行 `python3 mac/qibai_bridge.py --uninstall`。开机登录后也不会继续同步。如已移走下载目录，可用已安装脚本 `"$HOME/Library/Application Support/Qibai Desktop Pet/qibai_bridge.py"` 代替命令中的脚本路径。
-- **Windows 只保留桌宠**：退出绮白，移走 `%LOCALAPPDATA%\QibaiPet\channel.json`，再启动绮白。要移除程序，退出后删除解压的便携包文件夹。
+- **Windows 只保留桌宠**。退出绮白，移走 `%LOCALAPPDATA%\QibaiPet\channel.json`，再启动绮白。
+- **移除 Windows 桌宠**。如果已勾选 **随 Codex 启动**，先取消勾选，让 Windows 移除启动任务，然后退出绮白并删除解压的便携包文件夹。
 - **彻底移除自己的数据**：卸载服务并退出桌宠后，可手动移除 Windows 的 `%LOCALAPPDATA%\QibaiPet`、Mac 的 `~/Library/Application Support/Qibai Desktop Pet`，以及个人 OneDrive 中对应的 `Qibai/channels/<UUID>`。最后一项会同步删除两端的配对文件，下次需要重新配对。
 
 ## 遇到问题

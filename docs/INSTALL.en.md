@@ -1,6 +1,6 @@
 # Codex desktop Pet setup and pairing
 
-**English** · [简体中文](INSTALL.md) · [English README](../README.en.md)
+**English** · [简体中文](INSTALL.md) · [English README](../README.md)
 
 This guide installs Qibai on Windows. If you also run Codex on a Mac, you can pair a chat and have her wave when a turn finishes.
 
@@ -13,6 +13,12 @@ This guide installs Qibai on Windows. If you also run Codex on a Mac, you can pa
 3. Hover over Qibai to get a hug, or drag her to another part of your desktop. If her menu is in Chinese, right-click her and choose **语言 / Language → English**. If you hide her, click her icon in the Windows system tray to bring her back.
 
 **For Windows only, setup is complete.** If you use Codex on this PC, Qibai reads its local activity records automatically. The task panel can show account limits when the signed-in Codex app makes them available. You can also use Qibai on her own.
+
+### Optional · Start with Codex
+
+This option is **off by default**. To turn it on, right-click Qibai and select **Start with Codex**. The next time you launch the installed Codex desktop app from the Windows Start menu or its pinned taskbar shortcut, Qibai will start too. If you only use the Codex CLI, open `Qibai.exe` yourself.
+
+To turn it off, right-click Qibai and clear **Start with Codex**. If you move the portable folder while the option is enabled, quit Qibai, launch `Qibai.exe` from the new folder and enable **Start with Codex** there to update the saved path.
 
 <details>
 <summary>Build from a source checkout</summary>
@@ -94,7 +100,8 @@ The first sync establishes a baseline for earlier tasks. Each new completion tri
 | Enable the relay later | Rerun Windows setup for the chat with `-EnableRelay`. Once OneDrive has synced, run `python3 mac/qibai_bridge.py --enable-relay` on the Mac. |
 | Turn off the relay | Rerun the Windows setup command with `-DisableRelay`. On the Mac, run `python3 mac/qibai_bridge.py --disable-relay`. The Mac setting also works offline. You can still sync through OneDrive or your local network. |
 | Remove the Mac service | Run `python3 mac/qibai_bridge.py --uninstall` on the Mac to stop it and remove the login service. If you have moved the downloaded files, use `"$HOME/Library/Application Support/Qibai Desktop Pet/qibai_bridge.py"` as the script path. |
-| Keep just the Windows pet | Quit Qibai, move `%LOCALAPPDATA%\QibaiPet\channel.json` out of that folder, then relaunch her. To remove the app itself, quit and delete the extracted portable folder. |
+| Keep just the Windows pet | Quit Qibai, move `%LOCALAPPDATA%\QibaiPet\channel.json` out of that folder, then relaunch her. |
+| Remove the Windows pet | If **Start with Codex** is checked, clear it first so Windows removes Qibai’s launch task. Quit Qibai and delete the extracted portable folder. |
 | Remove all pairing and settings data | After uninstalling the Mac service and quitting Qibai, you can delete `%LOCALAPPDATA%\QibaiPet` on Windows, `~/Library/Application Support/Qibai Desktop Pet` on the Mac and `Qibai/channels/<UUID>` in personal OneDrive. Deleting the OneDrive folder removes the synced pairing on both devices. You will need to pair again if you reinstall. |
 
 ## Troubleshooting

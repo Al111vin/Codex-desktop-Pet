@@ -11,7 +11,7 @@ namespace QibaiDesktop
         PetPill toolbar, response;
         Font menuFont, titleFont;
         ToolStripLabel menuTitle;
-        ToolStripMenuItem largerItem, smallerItem;
+        ToolStripMenuItem largerItem, smallerItem, startWithCodexItem;
         Point lastPetLocation=new Point(int.MinValue,0), lastPointer;
         bool hasPointer, waveQueued;
         long lookUntil, waveStart=-1, bubbleUntil;
@@ -62,6 +62,7 @@ namespace QibaiDesktop
             smallerItem=Command("缩小","Shrink","minus",render,delegate {ResizeBy(-1);});
             Command("恢复默认大小","Reset size","reset",render,delegate {SetHeight(DefaultHeight);});
             AddLanguageMenu(render);
+            startWithCodexItem=Command("随 Codex 启动","Start with Codex","codex-start",render,ToggleStartWithCodex);
             AddActivityStatus();
             menu.Items.Add(new ToolStripSeparator());
             Command("隐藏到托盘","Hide to tray","tray",render,HideToTray);
@@ -99,6 +100,7 @@ namespace QibaiDesktop
         {
             CloseTaskPanel();
             SizeMenuForDisplay(at);
+            RefreshStartWithCodex();
             UpdateActivityItem();
             OpenQuotaHeader();
             largerItem.Enabled=sizeDip<MaxHeight;smallerItem.Enabled=sizeDip>MinHeight;
@@ -108,6 +110,32 @@ namespace QibaiDesktop
             at.X=Math.Max(area.Left,Math.Min(at.X,area.Right-wanted.Width));
             at.Y=Math.Max(area.Top,Math.Min(at.Y,area.Bottom-wanted.Height));
             menu.Show(at);
+        }
+        void RefreshStartWithCodex()
+        {
+            if (qa) return;
+            try {
+                startWithCodexItem.CheckState=StartWithCodex.IsEnabled(Application.ExecutablePath) ? CheckState.Checked : CheckState.Unchecked;
+            } catch (InvalidOperationException) {
+                startWithCodexItem.CheckState=CheckState.Indeterminate;
+            }
+        }
+        void ToggleStartWithCodex()
+        {
+            if (qa) {
+                startWithCodexItem.Checked=!startWithCodexItem.Checked;
+                return;
+            }
+            try {
+                bool enabled=StartWithCodex.IsEnabled(Application.ExecutablePath);
+                StartWithCodex.SetEnabled(Application.ExecutablePath,!enabled);
+                startWithCodexItem.CheckState=enabled ? CheckState.Unchecked : CheckState.Checked;
+            } catch (InvalidOperationException error) {
+                RefreshStartWithCodex();
+                string message=TextFor("Windows 无法更改这项启动设置。","Windows could not change this startup setting.");
+                MessageBox.Show(this,message+Environment.NewLine+Environment.NewLine+error.Message,
+                    TextFor("随 Codex 启动","Start with Codex"),MessageBoxButtons.OK,MessageBoxIcon.Warning);
+            }
         }
         void RequestWave(){pendingTap=-1;tap.Cancel();waveQueued=true;waveStart=-1;lookUntil=0;}
         string ChooseInteractionFrame(string proposedFile,long now,Point pointer,bool isHeld)
