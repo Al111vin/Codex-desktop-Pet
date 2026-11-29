@@ -60,4 +60,10 @@ python -B -m unittest discover -s mac -p "test_*.py"
 python -B -m unittest discover -s tests -p "test_*.py"
 ```
 
+## License
+
+The source code, including the animation player and Codex pairing tools, is available under the [MIT License](LICENSE). You can use, modify, and distribute the code, including commercially, as long as you keep the copyright and license notices.
+
+You can download, build, and run Qibai with her included artwork. To reuse her illustrations or animations in another project, modify or republish the artwork, or distribute a build containing it, get separate permission from **Al111vin** first. This applies to both commercial and noncommercial reuse. [Artwork terms and permission requests](ARTWORK.md)
+
 Qibai is an independent community project with no affiliation with OpenAI.
