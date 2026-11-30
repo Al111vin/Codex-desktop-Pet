@@ -100,9 +100,17 @@ namespace QibaiDesktop
                 if(activityView.Kind=="completed")return eventHadOtherChats?TextFor("一项已完成","One task finished"):TextFor("Codex 已完成","Codex finished");
                 if(activityView.Kind=="interrupted")return eventHadOtherChats?TextFor("一项已中断","One task was interrupted"):TextFor("Codex 已中断","Codex was interrupted");
             }
-            if(activityView==null || activityView.ActiveCount==0)return "";
-            if(activityView.ActiveCount==1)return TextFor("Codex 正在处理","Codex is working");
-            return String.Format(TextFor("Codex 正在处理 {0} 个对话","Codex is working on {0} chats"),activityView.ActiveCount);
+            return WorkingMessage();
+        }
+        string WorkingMessage()
+        {
+            int active = activityView != null && activityView.Available ? activityView.ActiveCount : 0;
+            if (active == 1) return TextFor("Codex 正在处理","Codex is working");
+            if (active > 1)
+                return String.Format(TextFor("Codex 正在处理 {0} 个对话","Codex is working on {0} chats"),active);
+            if (remoteView.Online && remoteView.State == "working")
+                return TextFor("Mac 上的 Codex 正在处理","Codex is working on Mac");
+            return "";
         }
         string ActivityFrame(long now)
         {

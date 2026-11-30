@@ -36,20 +36,25 @@ namespace QibaiDesktop
 
         void CloseTaskPanel()
         {
+            expandPanelAt = -1;
             panelRequested = false;
             if (taskPanel != null && taskPanel.Visible) taskPanel.Hide();
+        }
+
+        void OpenTaskPanel()
+        {
+            expandPanelAt = -1;
+            panelRequested = true;
+            outsideWasDown = Control.MouseButtons != MouseButtons.None;
+            escapeWasDown = Native.EscapeDown();
+            OpenQuotaHeader();
+            panelSize = -1;
         }
 
         void ToggleTaskPanel()
         {
             if (panelRequested) CloseTaskPanel();
-            else {
-                panelRequested = true;
-                outsideWasDown = Control.MouseButtons != MouseButtons.None;
-                escapeWasDown = Native.EscapeDown();
-                OpenQuotaHeader();
-                panelSize = -1;
-            }
+            else OpenTaskPanel();
             UpdatePetControls(time.ElapsedMilliseconds);
         }
 

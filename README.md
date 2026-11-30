@@ -21,10 +21,12 @@ Choose a chat on your Mac, pair it with Qibai on Windows, and try your first com
 | On your desktop | What Qibai does |
 | --- | --- |
 | Leave her idle | Breathes gently, sways her tail, and occasionally blinks, tilts her head, straightens a sleeve, or flutters her wings |
-| Hover over her, then move away | Smiles, opens her arms for a hug, and slowly lowers them when you leave |
+| Hover over Qibai | She opens her arms for a hug. The toolbar appears at her feet right away, and the task panel opens after a brief pause |
+| Move onto a button, panel, or menu | The controls stay open while you use them. Move away from Qibai and her controls and they close after about half a second |
+| Leave Codex running in the background | The “Codex is working” bubble above Qibai stays visible while tasks run and clears when none are active. She can wave when a task finishes with the controls tucked away |
 | Tap her head or a wing | Tilts her head and closes her eyes, or gives her wings a little flutter |
 | Drag her, then let go | Flies facing you and settles back onto the desktop |
-| Open the panel at her feet or right-click | Check tasks, change her size or menu language, or hide her in the system tray |
+| Click the status button at her feet or right-click Qibai | Collapse or reopen the task panel, change her size or language, or hide her in the system tray |
 
 ## How Codex pairing works
 

@@ -36,9 +36,7 @@ namespace QibaiDesktop
             trayIcon.Visible = true;
             inTray = true;
             clock.Stop();
-            CloseTaskPanel();
-            menu.Close();
-            toolbar.Hide();
+            HideHoverControls();
             response.Hide();
             Hide();
             Save();

@@ -10,7 +10,8 @@ This guide installs Qibai on Windows. If you also run Codex on a Mac, you can pa
 
 1. Download `Qibai-Windows.zip` using the link above. Windows 10 or 11 with .NET Framework 4.8 is recommended.
 2. Extract the entire ZIP into a folder and double-click `Qibai.exe`.
-3. Hover over Qibai to get a hug, or drag her to another part of your desktop. If her menu is in Chinese, right-click her and choose **语言 / Language → English**. If you hide her, click her icon in the Windows system tray to bring her back.
+3. Hover over Qibai to see the toolbar at her feet. Pause there to open the task panel, then move onto it to use its buttons. Moving away hides the controls after about half a second. The working bubble above her stays visible while a task runs.
+4. To switch the menus to English, right-click her and choose **语言 / Language → English**. If you hide her in the system tray, click her tray icon to bring her back.
 
 **For Windows only, setup is complete.** If you use Codex on this PC, Qibai reads its local activity records automatically. The task panel can show account limits when the signed-in Codex app makes them available. You can also use Qibai on her own.
 
@@ -86,9 +87,9 @@ The Mac helper currently prints its status in Chinese. `后台服务：已加载
 
 ## 5. Test a completion alert
 
-1. On Windows, open the task panel beneath Qibai and look for the display name you chose.
+1. On Windows, hover over Qibai until the task panel opens and look for the display name you chose. Move the pointer away from her and the panel.
 2. On the Mac, send a short request in that exact chat, such as “Reply with ‘Qibai is connected’.”
-3. When the turn finishes, Qibai should wave and show a completion bubble. If she is hidden in the tray, she requests a Windows notification instead.
+3. Watch the working bubble above Qibai. When the turn finishes, it clears and she waves. If she is hidden in the tray, she requests a Windows notification.
 
 The first sync establishes a baseline for earlier tasks. Each new completion triggers one alert, even if two connections deliver it. If a device sleeps or loses its connection, completed turns can catch up once OneDrive syncs again. The source label in the panel shows the most recent update, so a later OneDrive update can change it after a fast alert.
 

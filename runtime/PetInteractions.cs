@@ -15,6 +15,8 @@ namespace QibaiDesktop
         Point lastPetLocation=new Point(int.MinValue,0), lastPointer;
         bool hasPointer, waveQueued;
         long lookUntil, waveStart=-1, bubbleUntil;
+        const int PanelHoverDelay = 280, ControlsLeaveDelay = 500;
+        long hideControlsAt = -1, expandPanelAt = -1;
         int lookIndex=-1, lastTapZone=-1, tapVariant;
         int pendingTap=-1;
         float controlsScale=1;
@@ -99,6 +101,7 @@ namespace QibaiDesktop
         void ShowPetMenu(Point at,bool above=false)
         {
             CloseTaskPanel();
+            hideControlsAt = time.ElapsedMilliseconds + ControlsLeaveDelay;
             SizeMenuForDisplay(at);
             RefreshStartWithCodex();
             UpdateActivityItem();
@@ -197,9 +200,10 @@ namespace QibaiDesktop
         }
         void UpdatePetControls(long now)
         {
-            if(IsDisposed || toolbar==null || toolbar.IsDisposed)return;
+            if(inTray || IsDisposed || toolbar==null || toolbar.IsDisposed)return;
             if(lastPetLocation!=Location){lastPetLocation=Location;controlsScale=Native.DpiAt(new Point(Left+Width/2,Top+Height/2))/96f;}
             Point pointer=PetPointer();
+            bool showControls = UpdateControlsHover(now, pointer);
             if(dragging){reaction="";bubbleUntil=0;}
             if(pressing && !fromToolbar){
                 if(dragging && toolbar.Visible)toolbar.Hide();
@@ -208,14 +212,52 @@ namespace QibaiDesktop
                 else if(response.Visible)response.Hide();
                 return;
             }
-            var area=Screen.FromPoint(new Point(Left+Width/2,Top+Height/2)).WorkingArea;
-            PlaceTaskbar(now,area,pointer);
-            if(panelRequested){if(response.Visible)response.Hide();return;}
-            bool tapped=now<bubbleUntil && reaction.Length>0;
-            string bubble=tapped?reaction:ActivityMessage(now);
-            if(bubble.Length>0){
-                ShowResponse(bubble,tapped?reactionSymbol:"codex",area);
-            } else if(response.Visible)response.Hide();
+            bool tapped=showControls && now<bubbleUntil && reaction.Length>0;
+            string bubble=showControls ? ActivityMessage(now) : WorkingMessage();
+            if (tapped) bubble = reaction;
+            if (showControls || bubble.Length > 0) {
+                var area=Screen.FromPoint(new Point(Left+Width/2,Top+Height/2)).WorkingArea;
+                if (showControls) PlaceTaskbar(now,area,pointer);
+                if (!panelRequested && bubble.Length > 0) {
+                    ShowResponse(bubble,tapped?reactionSymbol:"codex",area);
+                    return;
+                }
+            }
+            if (response.Visible) response.Hide();
+        }
+
+        bool UpdateControlsHover(long now, Point pointer)
+        {
+            Point local = Local(pointer);
+            bool onPet = Hit(local) || lastHeldPixel == local;
+            bool onControls = (toolbar.Visible && toolbar.Bounds.Contains(pointer)) ||
+                (taskPanel.Visible && taskPanel.Bounds.Contains(pointer)) ||
+                (hideControlsAt >= 0 && response.Visible && response.Bounds.Contains(pointer)) ||
+                (menu.Visible && (menu.Bounds.Contains(pointer) ||
+                    (englishChoice.Owner.Visible && englishChoice.Owner.Bounds.Contains(pointer))));
+
+            if (onPet || onControls || pressing) {
+                if (hideControlsAt < 0 && onPet && !pressing)
+                    expandPanelAt = now + PanelHoverDelay;
+                hideControlsAt = now + ControlsLeaveDelay;
+            } else {
+                if (hideControlsAt < 0) return false;
+                if (now >= hideControlsAt) {
+                    HideHoverControls();
+                    return false;
+                }
+            }
+            if (expandPanelAt >= 0 && now >= expandPanelAt && (onPet || onControls) && !pressing && !menu.Visible)
+                OpenTaskPanel();
+            return true;
+        }
+
+        void HideHoverControls()
+        {
+            hideControlsAt = -1;
+            CloseTaskPanel();
+            if (menu.Visible) menu.Close();
+            if (toolbar.Visible) toolbar.Hide();
         }
         void ShowResponse(string text,string symbol,Rectangle area)
         {
