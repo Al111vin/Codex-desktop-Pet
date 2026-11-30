@@ -13,6 +13,8 @@ namespace QibaiDesktop
         public int left { get; set; }
         public int top { get; set; }
         public string language { get; set; }
+        // Keep the original JSON key so existing personal colors carry through upgrades.
+        public object statusButtonColor { get; set; }
     }
 
     sealed partial class PetWindow : Form
@@ -75,6 +77,7 @@ namespace QibaiDesktop
             Bounds = new Rectangle(KeepOnScreen(start, size, area), size);
 
             BuildPetControls();
+            if (settings != null) SetThemeColor(ReadThemeColor(settings.statusButtonColor as string));
             clock.Tick += delegate { TickPet(); };
         }
 
@@ -395,7 +398,8 @@ namespace QibaiDesktop
         {
             saveAfter = -1;
             Program.WriteAtomic(Path.Combine(dataFolder, "settings.json"), Program.Json.Serialize(
-                new Settings { sizeDip = sizeDip, left = Left, top = Top, language = IsEnglish?"en":"zh-CN" }));
+                new Settings { sizeDip = sizeDip, left = Left, top = Top, language = IsEnglish?"en":"zh-CN",
+                    statusButtonColor = customThemeColor.HasValue ? "#" + (customThemeColor.Value.ToArgb() & 0xffffff).ToString("X6") : null }));
         }
         protected override void OnFormClosed(FormClosedEventArgs e)
         {

@@ -74,9 +74,9 @@ namespace QibaiDesktop
 
         string BarCaption(long now)
         {
+            if ((activityView != null && activityView.Available && activityView.ActiveCount > 0) ||
+                (remoteView.Online && remoteView.State=="working")) return TextFor("处理中","Working");
             if(now<remoteMessageUntil)return TextFor("已完成","Done");
-            if (activityView != null && activityView.ActiveCount > 0) return TextFor("处理中","Working");
-            if (remoteView.Online && remoteView.State=="working") return TextFor("Mac 忙","Mac busy");
             if (activityView == null || !activityView.Available) return TextFor("未连接","Offline");
             if (now < eventMessageUntil) {
                 if (activityView.Kind == "completed") return TextFor("已完成","Done");
@@ -95,14 +95,12 @@ namespace QibaiDesktop
                 outsideWasDown = down;
                 escapeWasDown = escape;
             }
-            var usage = displayedUsage;
-            bool fromWeek = usage != null && usage.FiveHourRemainingPercent < 0 && usage.RemainingPercent >= 0;
-            int remaining = usage == null ? -1 : fromWeek ? usage.RemainingPercent : usage.FiveHourRemainingPercent;
-            toolbar.SetStatus(BarCaption(now), remaining, fromWeek, panelRequested);
+            toolbar.SetStatus(BarCaption(now), panelRequested);
             int cx = Left + Width / 2;
             int cy = Top + (int)Math.Round(Height * .958 + 24 * controlsScale);
             toolbar.Place(this, new Point(cx,cy), controlsScale, area, "", "");
             if (!panelRequested) return;
+            var usage = displayedUsage;
             if(panelRemote!=remoteView){
                 panelRemote=remoteView;
                 taskPanel.SetRemote(channel == null ? null : channel.displayName,remoteView.State,remoteView.Summary,remoteView.Observed,remoteView.Online,remoteView.Transport);

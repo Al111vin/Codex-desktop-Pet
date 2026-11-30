@@ -39,6 +39,7 @@ namespace QibaiDesktop
             toolbar.MouseMove+=delegate { if(fromToolbar)PointerMoved(); };
             toolbar.MouseUp+=delegate(object sender,MouseEventArgs e){
                 if(e.Button==MouseButtons.Left && fromToolbar)EndPress(qaPointer ?? toolbar.PointToScreen(e.Location));
+                if(e.Button==MouseButtons.Right)ShowPetMenu(new Point(toolbar.Left+toolbar.Width-10,toolbar.Top+3),true);
             };
             if(qa){
                 toolbar.QaImageFile=System.IO.Path.Combine(dataFolder,"toolbar.png");
@@ -46,8 +47,7 @@ namespace QibaiDesktop
             }
             toolbar.Chosen+=delegate(int button) {
                 if(button==0)OpenCodexApp();
-                else if(button==1 || button==2)ToggleTaskPanel();
-                else ShowPetMenu(new Point(toolbar.Left+toolbar.Width-10,toolbar.Top+3),true);
+                else if(button==1)ToggleTaskPanel();
             };
             menuFont=new Font("Microsoft YaHei UI",9f);titleFont=new Font(menuFont,FontStyle.Bold);
             menu.Font=menuFont;menu.ForeColor=palette.Text;menu.BackColor=palette.Paper;
@@ -63,6 +63,7 @@ namespace QibaiDesktop
             largerItem=Command("放大","Enlarge","plus",render,delegate {ResizeBy(1);});
             smallerItem=Command("缩小","Shrink","minus",render,delegate {ResizeBy(-1);});
             Command("恢复默认大小","Reset size","reset",render,delegate {SetHeight(DefaultHeight);});
+            AddThemeColorMenu(render);
             AddLanguageMenu(render);
             startWithCodexItem=Command("随 Codex 启动","Start with Codex","codex-start",render,ToggleStartWithCodex);
             AddActivityStatus();
@@ -233,8 +234,7 @@ namespace QibaiDesktop
             bool onControls = (toolbar.Visible && toolbar.Bounds.Contains(pointer)) ||
                 (taskPanel.Visible && taskPanel.Bounds.Contains(pointer)) ||
                 (hideControlsAt >= 0 && response.Visible && response.Bounds.Contains(pointer)) ||
-                (menu.Visible && (menu.Bounds.Contains(pointer) ||
-                    (englishChoice.Owner.Visible && englishChoice.Owner.Bounds.Contains(pointer))));
+                PointerInMenu(menu, pointer);
 
             if (onPet || onControls || pressing) {
                 if (hideControlsAt < 0 && onPet && !pressing)
@@ -258,6 +258,16 @@ namespace QibaiDesktop
             CloseTaskPanel();
             if (menu.Visible) menu.Close();
             if (toolbar.Visible) toolbar.Hide();
+        }
+        static bool PointerInMenu(ToolStripDropDown popup, Point pointer)
+        {
+            if (!popup.Visible) return false;
+            if (popup.Bounds.Contains(pointer)) return true;
+            foreach (ToolStripItem item in popup.Items) {
+                var group = item as ToolStripDropDownItem;
+                if (group != null && group.HasDropDownItems && PointerInMenu(group.DropDown, pointer)) return true;
+            }
+            return false;
         }
         void ShowResponse(string text,string symbol,Rectangle area)
         {

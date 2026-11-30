@@ -13,7 +13,6 @@ namespace QibaiDesktop
     {
         const int PanelWidth = 278, MaxRows = 4;
         readonly ChromePalette colors;
-        readonly Color progressInk, progressTrack;
         readonly Label heading, count, taskTitle;
         readonly Label localSource, macTitle, macStatus, macDetail, macSync;
         readonly TaskRow[] rows = new TaskRow[MaxRows];
@@ -35,9 +34,6 @@ namespace QibaiDesktop
         public TaskPanel(ChromePalette palette)
         {
             colors = palette;
-            bool dark = colors.Paper.GetBrightness() < .5f;
-            progressInk = dark ? Color.FromArgb(191,171,213) : Color.FromArgb(154,129,174);
-            progressTrack = dark ? Color.FromArgb(68,61,74) : Color.FromArgb(237,230,241);
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
             TopMost = true;
@@ -173,6 +169,13 @@ namespace QibaiDesktop
             Invalidate();
             SavePreview();
         }
+        public void RefreshTheme()
+        {
+            Arrange();
+            dirty = true;
+            Invalidate(true);
+            SavePreview();
+        }
         void SetQuota(QuotaRow row, int percent, DateTimeOffset? reset, bool weekly)
         {
             row.Percent = percent;
@@ -232,6 +235,7 @@ namespace QibaiDesktop
             quotaY = macBottom + 8;
             for (int i=0; i<quotas.Length; i++) {
                 int y = quotaY + 37*i;
+                quotas[i].Left.ForeColor = quotas[i].Percent >= 0 ? colors.ThemeInk : colors.Muted;
                 Put(quotas[i].Name, 14, y, 49, 20);
                 Put(quotas[i].Reset, 65, y, 129, 20);
                 Put(quotas[i].Left, 192, y, 72, 20);
@@ -267,7 +271,7 @@ namespace QibaiDesktop
             macTitle.Text = "Mac · " + macName;
             macStatus.Text = macOnline ? MacStatusText() :
                 (macLastSynced.HasValue ? T("离线", "Offline") : T("等待连接", "Connecting"));
-            macStatus.ForeColor = macOnline && macState == "working" ? colors.Accent : colors.Muted;
+            macStatus.ForeColor = macOnline && macState == "working" ? colors.ThemeInk : colors.Muted;
             macStatus.AccessibleName = macTitle.Text + " · " + macStatus.Text;
             Put(macTitle, 14, top + 7, 174, 19);
             Put(macStatus, 190, top + 7, 74, 19);
@@ -396,11 +400,11 @@ namespace QibaiDesktop
         }
         void Progress(Graphics g, int y, int thickness, double percent)
         {
-            using (var bg = new SolidBrush(progressTrack))
+            using (var bg = new SolidBrush(colors.ThemeTrack))
             using (var path = ChromePalette.Round(14,y,250,thickness,thickness/2f)) g.FillPath(bg,path);
             if (percent <= 0) return;
             float width = (float)(250*Math.Min(100,percent)/100);
-            using (var ink = new SolidBrush(progressInk))
+            using (var ink = new SolidBrush(colors.ThemeMeter))
             using (var path = ChromePalette.Round(14,y,width,thickness,thickness/2f)) g.FillPath(ink,path);
         }
         void SavePreview()
@@ -437,7 +441,7 @@ namespace QibaiDesktop
             {
                 Text = text; Font = font; factor = scale; status = state;
                 bool current = state == "in_progress" || state == "working";
-                ForeColor = current ? colors.Text : colors.Muted;
+                ForeColor = current ? colors.ThemeInk : colors.Muted;
                 Padding = new Padding((int)Math.Round(16*scale),0,0,0);
                 Invalidate();
             }
@@ -447,9 +451,9 @@ namespace QibaiDesktop
                 var g = e.Graphics;
                 g.SmoothingMode = SmoothingMode.AntiAlias; g.ScaleTransform(factor,factor);
                 float cy = Height/(2*factor);
-                if (status == "completed") { ChromePalette.Glyph(g,"check",5.5f,cy,.63f,colors.Accent); return; }
+                if (status == "completed") { ChromePalette.Glyph(g,"check",5.5f,cy,.63f,colors.ThemeInk); return; }
                 if (status == "in_progress" || status == "working") {
-                    using (var brush = new SolidBrush(colors.Accent)) g.FillEllipse(brush,1,cy-4,8,8);
+                    using (var brush = new SolidBrush(colors.ThemeMeter)) g.FillEllipse(brush,1,cy-4,8,8);
                 } else {
                     using (var pen = new Pen(colors.Line,1.15f)) g.DrawEllipse(pen,1.5f,cy-3.5f,7,7);
                 }
@@ -490,7 +494,7 @@ namespace QibaiDesktop
                 using (var fill=new SolidBrush(hot || pressed ? colors.Line : colors.Hover)) {
                     g.FillPath(fill,path);
                     if (Focused && ShowFocusCues)
-                        using (var pen=new Pen(colors.Accent,ScaleFactor)) g.DrawPath(pen,path);
+                        using (var pen=new Pen(colors.ThemeInk,ScaleFactor)) g.DrawPath(pen,path);
                 }
                 Color ink = Enabled ? colors.Text : colors.Muted;
                 bool withText = caption.Length>0;

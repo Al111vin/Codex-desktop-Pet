@@ -10,7 +10,11 @@ namespace QibaiDesktop
 {
     sealed class ChromePalette
     {
-        public readonly Color Paper, Text, Muted, Line, Hover, Accent;
+        public readonly Color Paper, Text, Muted, Line, Hover, DefaultThemeColor;
+        public Color ThemeColor { get; private set; }
+        public Color ThemeInk { get; private set; }
+        public Color ThemeMeter { get; private set; }
+        public Color ThemeTrack { get; private set; }
         public ChromePalette()
         {
             bool dark = false;
@@ -23,7 +27,44 @@ namespace QibaiDesktop
             Muted = dark ? Color.FromArgb(179,177,171) : Color.FromArgb(106,103,98);
             Line  = dark ? Color.FromArgb(75,73,70) : Color.FromArgb(224,221,215);
             Hover = dark ? Color.FromArgb(64,62,59) : Color.FromArgb(239,237,233);
-            Accent = dark ? Color.FromArgb(211,184,233) : Color.FromArgb(118,83,136);
+            DefaultThemeColor = dark ? Color.FromArgb(78,66,103) : Color.FromArgb(88,72,116);
+            SetTheme(DefaultThemeColor);
+        }
+        public void SetTheme(Color color)
+        {
+            ThemeColor = color;
+            ThemeInk = ReadableShade(color, Paper, 4.5);
+            ThemeTrack = Blend(Paper, ThemeInk, .15);
+            ThemeMeter = ReadableShade(color, ThemeTrack, 3.0);
+        }
+        static Color Blend(Color from, Color to, double amount)
+        {
+            return Color.FromArgb((int)Math.Round(from.R+(to.R-from.R)*amount),
+                (int)Math.Round(from.G+(to.G-from.G)*amount), (int)Math.Round(from.B+(to.B-from.B)*amount));
+        }
+        static double LinearChannel(byte channel)
+        {
+            double s = channel / 255.0;
+            return s <= .04045 ? s / 12.92 : Math.Pow((s + .055) / 1.055, 2.4);
+        }
+        static double Luminance(Color color)
+        {
+            return .2126*LinearChannel(color.R) + .7152*LinearChannel(color.G) + .0722*LinearChannel(color.B);
+        }
+        public static Color InkOn(Color background)
+        {
+            return Luminance(background) > .17913 ? Color.Black : Color.White;
+        }
+        static Color ReadableShade(Color color, Color surface, double minimum)
+        {
+            double background = Luminance(surface) + .05;
+            Color end = InkOn(surface);
+            for (int step=0; step<20; step++) {
+                Color shade = Blend(color, end, step/20.0);
+                double ink = Luminance(shade) + .05;
+                if (Math.Max(ink, background) / Math.Min(ink, background) >= minimum) return shade;
+            }
+            return end;
         }
         public static GraphicsPath Round(float x,float y,float width,float height,float radius)
         {
@@ -146,14 +187,10 @@ namespace QibaiDesktop
         readonly bool toolbar;
         readonly Layer surface=new Layer();
         readonly ToolTip tip=new ToolTip { InitialDelay=550,ReshowDelay=150,ShowAlways=true };
-        bool english, expanded, weeklyGauge;
-        int percent=-1;
+        bool english, expanded;
         string status="";
         readonly Font bubbleFont=new Font("Microsoft YaHei UI",12,FontStyle.Regular,GraphicsUnit.Pixel);
-        readonly Font statusFont=new Font("Microsoft YaHei UI",11.5f,FontStyle.Bold,GraphicsUnit.Pixel);
-        readonly Font gaugeFont=new Font("Segoe UI",9.8f,FontStyle.Bold,GraphicsUnit.Pixel);
-        readonly Font gaugeUnitFont=new Font("Microsoft YaHei UI",8f,FontStyle.Regular,GraphicsUnit.Pixel);
-        static readonly Rectangle[] buttons={new Rectangle(4,5,31,31),new Rectangle(39,5,92,31),new Rectangle(135,5,31,31)};
+        static readonly Rectangle[] buttons={new Rectangle(4,5,31,31),new Rectangle(39,5,66,31)};
         public event Action<int> Chosen;
         public string QaImageFile;
         int hot=-1;
@@ -172,24 +209,28 @@ namespace QibaiDesktop
             Text=toolbar ? (english?"Qibai · Toolbar":"绮白 · 工具条")
                          : (english?"Qibai · Response":"绮白 · 回应");
             AccessibleName=Text;
-            if(hot>=0)tip.SetToolTip(this,Hint(hot));
+            UpdateTooltip();
+        }
+        void UpdateTooltip()
+        {
+            tip.SetToolTip(this, hot < 0 || hot == 1 ? null : Hint(hot));
         }
         string Hint(int index)
         {
             if(index==0)return english?"Open Codex":"打开 Codex";
-            if(index==1)return expanded?(english?"Collapse task panel":"收起任务面板"):(english?"Expand task panel":"展开任务面板");
-            string v=percent<0?(english?"Unavailable":"暂无数据"):percent+"%";
-            string which=weeklyGauge?(english?"Weekly allowance remaining":"周额度剩余"):
-                (english?"5-hour allowance remaining":"5 小时额度剩余");
-            return percent<0?(english?"Allowance unavailable":"暂无额度数据"):which+" · "+v;
+            return expanded?(english?"Collapse task panel":"收起任务面板"):(english?"Expand task panel":"展开任务面板");
         }
-        public void SetStatus(string caption,int remaining,bool fromWeek,bool isExpanded)
+        public void SetStatus(string caption,bool isExpanded)
         {
-            if(status==caption && percent==remaining && weeklyGauge==fromWeek && expanded==isExpanded)return;
-            status=caption;percent=remaining;weeklyGauge=fromWeek;expanded=isExpanded;
-            AccessibleDescription=status+" · "+Hint(2);
-            if(hot>=0)tip.SetToolTip(this,Hint(hot));
+            if(status==caption && expanded==isExpanded)return;
+            status=caption;expanded=isExpanded;
+            AccessibleDescription=status;
+            UpdateTooltip();
             if(Visible)Render();
+        }
+        public void RefreshTheme()
+        {
+            if (Visible) Render();
         }
         protected override bool ShowWithoutActivation { get{return true;} }
         sealed class ButtonAccess : AccessibleObject
@@ -198,7 +239,9 @@ namespace QibaiDesktop
             readonly int index;
             public ButtonAccess(PetPill bar,int index){this.bar=bar;this.index=index;}
             public override string Name {get{return bar.Hint(index);}set{}}
-            public override string DefaultAction {get{return bar.english?"Press":"按下";}}
+            public override string Description {get{return index==1 ? bar.status : base.Description;}}
+            public override string DefaultAction {get{return index==1 ? bar.Hint(index) : (bar.english?"Press":"按下");}}
+            public override AccessibleStates State {get{return index==1 ? (bar.expanded ? AccessibleStates.Expanded : AccessibleStates.Collapsed) : base.State;}}
             public override AccessibleRole Role {get{return AccessibleRole.PushButton;}}
             public override Rectangle Bounds {get{return bar.ButtonBounds(index);}}
             public override AccessibleObject Parent {get{return bar.AccessibilityObject;}}
@@ -226,7 +269,7 @@ namespace QibaiDesktop
                 using(var g=Graphics.FromImage(bm))
                     textWidth=g.MeasureString(text,bubbleFont).Width;
             }
-            float w=toolbar?170:Math.Max(78,52+textWidth);
+            float w=toolbar?buttons[buttons.Length-1].Right+buttons[0].Left:Math.Max(78,52+textWidth);
             int width=(int)Math.Ceiling(w*scale),height=(int)Math.Ceiling((toolbar?42:46)*scale);
             int x=Math.Max(limits.Left,Math.Min(limits.Right-width,center.X-width/2));
             int y=Math.Max(limits.Top,Math.Min(limits.Bottom-height,center.Y-height/2));
@@ -252,14 +295,9 @@ namespace QibaiDesktop
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);int n=toolbar?ButtonAt(e.Location):-1;
-            if(n==hot)return;hot=n;Cursor=n>=0?Cursors.Hand:Cursors.Default;tip.SetToolTip(this,n<0?"":Hint(n));Render();
+            if(n==hot)return;hot=n;Cursor=n>=0?Cursors.Hand:Cursors.Default;UpdateTooltip();Render();
         }
-        protected override void OnMouseLeave(EventArgs e){base.OnMouseLeave(e);if(hot>=0){hot=-1;Render();}}
-        protected override void OnMouseUp(MouseEventArgs e)
-        {
-            base.OnMouseUp(e);if(!toolbar)return;
-            if(e.Button==MouseButtons.Right)Choose(3);
-        }
+        protected override void OnMouseLeave(EventArgs e){base.OnMouseLeave(e);if(hot>=0){hot=-1;UpdateTooltip();Render();}}
         protected override void WndProc(ref Message m) {
             if(m.Msg==0x21){m.Result=new IntPtr(3);return;}
             if(!toolbar && m.Msg==0x84){m.Result=new IntPtr(-1);return;}
@@ -267,44 +305,28 @@ namespace QibaiDesktop
         }
         void DrawTaskbar(Graphics g)
         {
-            bool dark=colors.Paper.GetBrightness()<.5f;
-            Color violet=dark?Color.FromArgb(78,66,103):Color.FromArgb(88,72,116);
-            Color ink=Color.FromArgb(255,251,255);
             for(int i=0;i<buttons.Length;i++){
                 var r=buttons[i];
                 for(int n=2;n>=0;n--)
                 using(var shadow=ChromePalette.Round(r.X-n,r.Y+1.8f-n,r.Width+2*n,r.Height+2*n,17+n))
                 using(var b=new SolidBrush(Color.FromArgb(8+n*2,24,16,37)))g.FillPath(b,shadow);
-                Color face=i==1?(hot==1?ControlPaint.Light(violet,.13f):violet):(hot==i?colors.Hover:colors.Paper);
-                using(var p=ChromePalette.Round(r.X+.5f,r.Y+.5f,r.Width-1,r.Height-1,16))
+                bool toggleButton = i == 1;
+                Color face = toggleButton ? Color.White : (hot == i ? colors.Hover : colors.Paper);
+                Color border = toggleButton ? colors.ThemeColor : colors.Line;
+                float stroke = toggleButton ? (hot == i ? 2.5f : 2f) : .9f;
+                float inset = stroke / 2f;
+                using(var p=ChromePalette.Round(r.X+inset,r.Y+inset,r.Width-stroke,r.Height-stroke,16))
                 using(var b=new SolidBrush(face))
-                using(var edge=new Pen(i==1?Color.FromArgb(130,115,152):colors.Line,.9f)){g.FillPath(b,p);g.DrawPath(edge,p);}
+                using(var edge=new Pen(border,stroke)){g.FillPath(b,p);g.DrawPath(edge,p);}
             }
-            ChromePalette.Glyph(g,"codex",19.5f,20.5f,.86f,colors.Accent);
-            // Four dots echo the pet's status indicator and stay readable at small sizes.
-            for(int j=0;j<4;j++){
-                double a=j*Math.PI*.5;
-                float x=52+(float)Math.Sin(a)*3.3f,y=20.5f-(float)Math.Cos(a)*3.3f;
-                using(var b=new SolidBrush(Color.FromArgb(250-j*43,ink)))g.FillEllipse(b,x-1.25f,y-1.25f,2.5f,2.5f);
+            ChromePalette.Glyph(g,"codex",19.5f,20.5f,.86f,colors.ThemeInk);
+            var toggle=buttons[1];
+            float cx=toggle.Left+toggle.Width*.5f, cy=toggle.Top+toggle.Height*.5f;
+            float tip=expanded ? 2.5f : -2.5f;
+            using(var pen=new Pen(Color.FromArgb(41,40,37),1.9f)){
+                pen.StartCap=pen.EndCap=LineCap.Round; pen.LineJoin=LineJoin.Round;
+                g.DrawLines(pen,new[]{new PointF(cx-5,cy-tip),new PointF(cx,cy+tip),new PointF(cx+5,cy-tip)});
             }
-            using(var fmt=new StringFormat{Alignment=StringAlignment.Center,LineAlignment=StringAlignment.Center,
-                FormatFlags=StringFormatFlags.NoWrap,Trimming=StringTrimming.EllipsisCharacter})
-            using(var white=new SolidBrush(ink))
-            using(var text=new SolidBrush(colors.Text)){
-                g.DrawString(status,statusFont,white,new RectangleF(58,4,56,32),fmt);
-                if(percent<0)g.DrawString("—",gaugeFont,text,new RectangleF(135,5,31,31),fmt);
-                else {
-                    g.DrawString(percent+"%",gaugeFont,text,new RectangleF(136,8,29,16),fmt);
-                    g.DrawString(weeklyGauge?(english?"week":"周"):"5h",gaugeUnitFont,text,new RectangleF(137,21,27,10),fmt);
-                }
-            }
-            using(var p=new Pen(ink,1.35f)){p.LineJoin=LineJoin.Round;p.StartCap=p.EndCap=LineCap.Round;
-                float dir=expanded?-1:1;
-                g.DrawLines(p,new[]{new PointF(116.5f,20-dir*1.4f),new PointF(119.5f,20+dir*1.4f),new PointF(122.5f,20-dir*1.4f)});}
-            using(var track=new Pen(dark?Color.FromArgb(80,72,88):Color.FromArgb(229,222,236),1.9f))
-                g.DrawEllipse(track,137.8f,7.8f,25.4f,25.4f);
-            if(percent>0)using(var meter=new Pen(dark?Color.FromArgb(204,180,231):Color.FromArgb(151,128,178),1.9f)){
-                meter.StartCap=meter.EndCap=LineCap.Round;g.DrawArc(meter,137.8f,7.8f,25.4f,25.4f,-90,percent*3.6f);}
         }
         void Render()
         {
@@ -323,8 +345,8 @@ namespace QibaiDesktop
                     using(var p=ChromePalette.Round(5,4,w-10,34,17))
                     using(var fill=new SolidBrush(colors.Paper))
                     using(var border=new Pen(colors.Line,.85f)){g.FillPath(fill,p);g.DrawPath(border,p);}
-                        ChromePalette.Glyph(g,symbol,23,21,.9f,colors.Accent);
-                        using(var fill=new SolidBrush(colors.Text))
+                        ChromePalette.Glyph(g,symbol,23,21,.9f,colors.ThemeInk);
+                        using(var fill=new SolidBrush(symbol=="codex"?colors.ThemeInk:colors.Text))
                         using(var fmt=new StringFormat{LineAlignment=StringAlignment.Center,FormatFlags=StringFormatFlags.NoWrap})
                             g.DrawString(message,bubbleFont,fill,new RectangleF(37,4,w-47,34),fmt);
                     }
@@ -337,6 +359,6 @@ namespace QibaiDesktop
                 } finally {b.UnlockBits(data);}
             }
         }
-        protected override void Dispose(bool disposing){if(disposing){tip.Dispose();surface.Dispose();bubbleFont.Dispose();statusFont.Dispose();gaugeFont.Dispose();gaugeUnitFont.Dispose();}base.Dispose(disposing);}
+        protected override void Dispose(bool disposing){if(disposing){tip.Dispose();surface.Dispose();bubbleFont.Dispose();}base.Dispose(disposing);}
     }
 }

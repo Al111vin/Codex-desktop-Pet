@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: AssemblyTitle("绮白桌宠")]
 [assembly: AssemblyProduct("绮白桌宠")]
 [assembly: AssemblyDescription("绮白独立桌宠")]
-[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
 
 namespace QibaiDesktop
 {

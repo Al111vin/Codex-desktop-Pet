@@ -26,7 +26,11 @@ Choose a chat on your Mac, pair it with Qibai on Windows, and try your first com
 | Leave Codex running in the background | The “Codex is working” bubble above Qibai stays visible while tasks run and clears when none are active. She can wave when a task finishes with the controls tucked away |
 | Tap her head or a wing | Tilts her head and closes her eyes, or gives her wings a little flutter |
 | Drag her, then let go | Flies facing you and settles back onto the desktop |
-| Click the status button at her feet or right-click Qibai | Collapse or reopen the task panel, change her size or language, or hide her in the system tray |
+| Click either of the two buttons at her feet | The left button opens Codex. The white button with the colored outline shows an up arrow to open the task panel or a down arrow to close it |
+| Check your remaining usage | Open the task panel to see the 5-hour and weekly allowances when Codex provides them |
+| Right-click Qibai and choose **Theme color → Custom color…** | Pick an accent for the arrow button’s outline, the Working indicator, and the usage bars. Qibai remembers your choice. Choose **Restore default** in the same menu to go back to purple |
+
+You can also right-click Qibai to change her size or menu language, or hide her in the system tray.
 
 ## How Codex pairing works
 

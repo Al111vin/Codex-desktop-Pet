@@ -10,10 +10,12 @@ This guide installs Qibai on Windows. If you also run Codex on a Mac, you can pa
 
 1. Download `Qibai-Windows.zip` using the link above. Windows 10 or 11 with .NET Framework 4.8 is recommended.
 2. Extract the entire ZIP into a folder and double-click `Qibai.exe`.
-3. Hover over Qibai to see the toolbar at her feet. Pause there to open the task panel, then move onto it to use its buttons. Moving away hides the controls after about half a second. The working bubble above her stays visible while a task runs.
+3. Hover over Qibai to reveal two buttons at her feet. Click the left one to open Codex. Click the white outlined arrow to open or close the task panel (up to open, down to close). A brief hover over Qibai also opens the panel. Move away for about half a second to hide the controls. The working bubble above her stays visible while a task runs.
 4. To switch the menus to English, right-click her and choose **语言 / Language → English**. If you hide her in the system tray, click her tray icon to bring her back.
 
-**For Windows only, setup is complete.** If you use Codex on this PC, Qibai reads its local activity records automatically. The task panel can show account limits when the signed-in Codex app makes them available. You can also use Qibai on her own.
+**For Windows only, setup is complete.** If you use Codex on this PC, Qibai reads its local activity records automatically. Open the task panel to see your remaining 5-hour and weekly allowances when the signed-in Codex app provides them. You can also use Qibai on her own.
+
+To change the accent, right-click Qibai and choose **Theme color → Custom color…**. Pick a color and confirm. The button outline, Working indicator, and usage bars update together. The choice is saved on this PC. Use **Theme color → Restore default** to return to purple.
 
 ### Optional · Start with Codex
 
