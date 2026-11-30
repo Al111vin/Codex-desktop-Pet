@@ -17,6 +17,8 @@ This guide installs Qibai on Windows. If you also run Codex on a Mac, you can pa
 
 To change the accent, right-click Qibai and choose **Theme color → Custom color…**. Pick a color and confirm. The button outline, Working indicator, and usage bars update together. The choice is saved on this PC. Use **Theme color → Restore default** to return to purple.
 
+**Give your pet a name.** Right-click Qibai, choose **Rename pet…**, type the name, and click **Save**. The task panel, right-click menu, and system tray update immediately. The name is stored on this PC and survives restarts and menu language changes. Choose **Restore default** in the same dialog, or clear the field and save, to return to **Qibai** in English and **绮白** in Chinese.
+
 ### Optional · Start with Codex
 
 This option is **off by default**. To turn it on, right-click Qibai and select **Start with Codex**. The next time you launch the installed Codex desktop app from the Windows Start menu or its pinned taskbar shortcut, Qibai will start too. If you only use the Codex CLI, open `Qibai.exe` yourself.
@@ -52,7 +54,7 @@ Find your chat in the list. Copy just the UUID in the first column. A title appe
 
 ## 3. Windows · Pair that chat
 
-Open PowerShell in the extracted Windows folder containing `scripts`. Run the commands below and paste the UUID from the Mac at the prompt. Replace `My project` with the name you want in Qibai’s task panel.
+Open PowerShell in the extracted Windows folder containing `scripts`. Run the commands below and paste the UUID from the Mac at the prompt. Replace `My project` with the label you want for this **chat** in the task panel.
 
 ```powershell
 $channel = Read-Host 'Paste the UUID of your Mac chat'

@@ -21,6 +21,7 @@ namespace QibaiDesktop
         readonly VScrollBar scroll = new VScrollBar();
         Font regular, strong, small, headerFont;
         bool english, initialized, updating, dirty = true;
+        string petName;
         float scale = 1;
         int heightDip, firstLineY, separator1, macBottom, separator2, quotaY, footerY, visibleRows;
         string macName, macState, macSummary = "", macTransport = "";
@@ -114,6 +115,30 @@ namespace QibaiDesktop
         }
         void Choose(string id) { if (Chosen != null) Chosen(id); }
         string T(string zh, string en) { return english ? en : zh; }
+        public void SetPetName(string name, bool en)
+        {
+            if (petName == name && english == en) return;
+            petName = name;
+            if (english != en) {
+                SetData(en, activity, usage, smaller.Enabled, larger.Enabled);
+                return;
+            }
+            UpdatePetHeading();
+            dirty = true;
+            SavePreview();
+        }
+        void UpdatePetHeading()
+        {
+            string name = petName ?? T("绮白","Qibai");
+            string title = name;
+            var task = activity == null ? null : activity.Task;
+            if (task != null && task.Steps.Length > 0) {
+                if (task.State == "completed") title += T(" · 已完成"," · Done");
+                else if (task.State == "interrupted") title += T(" · 已中断"," · Stopped");
+            }
+            heading.Text = heading.AccessibleName = title;
+            Text = AccessibleName = name + T(" · 任务面板"," · Task panel");
+        }
         int P(int n) { return (int)Math.Round(n * scale); }
         void Put(Control c, int x, int y, int width, int height)
         {
@@ -146,8 +171,6 @@ namespace QibaiDesktop
             bool followStep = resetScroll || activeStep != CurrentStep(activity);
             english = en; activity = current; usage = limits;
             if (changedLanguage) {
-                Text = AccessibleName = T("绮白 · 任务面板", "Qibai · Task panel");
-                heading.Text = T("绮白", "Qibai");
                 hide.SetLabel(T("隐藏到托盘", "Hide to tray"), T("隐藏到托盘", "Hide"));
                 smaller.SetLabel(T("缩小", "Shrink"), "");
                 larger.SetLabel(T("放大", "Enlarge"), "");
@@ -206,11 +229,10 @@ namespace QibaiDesktop
             SuspendLayout();
             var task = activity == null ? null : activity.Task;
             int steps = task == null ? 0 : task.Steps.Length;
-            heading.Text = steps > 0 && task.State == "completed" ? T("绮白 · 已完成", "Qibai · Done") :
-                steps > 0 && task.State == "interrupted" ? T("绮白 · 已中断", "Qibai · Stopped") : T("绮白", "Qibai");
+            UpdatePetHeading();
             count.Text = steps > 0 ? task.Completed + "/" + steps : "";
             count.AccessibleName = steps > 0 ? T("已完成 " + count.Text, count.Text + " completed") : "";
-            Put(heading, 14, 11, 186, 23); Put(count, 210, 12, 54, 20);
+            Put(heading, 14, 11, macName == null ? 186 : 136, 23); Put(count, 210, 12, 54, 20);
             bool hasTitle = task != null && !String.IsNullOrWhiteSpace(task.Title);
             taskTitle.Visible = hasTitle;
             int listTop = steps > 0 ? 45 : 39;

@@ -1,5 +1,7 @@
 using System;
+using System.Drawing;
 using System.Globalization;
+using System.Windows.Forms;
 
 namespace QibaiDesktop
 {
@@ -18,7 +20,7 @@ namespace QibaiDesktop
             long now=time.ElapsedMilliseconds;
             nextQuotaRefresh=now+60000;
             nextQuotaPoll=now+200;
-            UpdateQuotaTitle();
+            UpdateQuotaTitle(true);
         }
 
         void PollVisibleQuota(long now)
@@ -33,11 +35,11 @@ namespace QibaiDesktop
             UpdateQuotaTitle();
         }
 
-        void UpdateQuotaTitle()
+        void UpdateQuotaTitle(bool force = false)
         {
             if(menuTitle==null)return;
             var view=weeklyUsage==null?null:weeklyUsage.Snapshot;
-            if(view!=null && Object.ReferenceEquals(view,displayedUsage) && displayedUsageEnglish==IsEnglish)return;
+            if(!force && view!=null && Object.ReferenceEquals(view,displayedUsage) && displayedUsageEnglish==IsEnglish)return;
             displayedUsage=view;
             displayedUsageEnglish=IsEnglish;
 
@@ -50,8 +52,20 @@ namespace QibaiDesktop
             else
                 value=TextFor("读取中…","Loading…");
 
-            menuTitle.Text=TextFor("绮白   周额度 · ","Qibai   Weekly limit · ")+value;
-            menuTitle.AccessibleName=menuTitle.Text;
+            string suffix=TextFor("   周额度 · ","   Weekly limit · ") + value;
+            string name=PetDisplayName;
+            string displayName=name;
+            var flags=TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix;
+            int available=menuTitle.ContentRectangle.Width;
+            if(TextRenderer.MeasureText(name+suffix,menuTitle.Font,Size.Empty,flags).Width > available){
+                var starts=StringInfo.ParseCombiningCharacters(name);
+                for(int i=starts.Length-1;i>=0;i--){
+                    displayName=name.Substring(0,starts[i])+"…";
+                    if(TextRenderer.MeasureText(displayName+suffix,menuTitle.Font,Size.Empty,flags).Width <= available)break;
+                }
+            }
+            menuTitle.Text=(displayName+suffix).Replace("&","&&");
+            menuTitle.AccessibleName=name+suffix;
             string help;
             if(view!=null && view.ResetsAtUtc.HasValue && view.State=="ready"){
                 var local=view.ResetsAtUtc.Value.ToLocalTime();
@@ -60,7 +74,7 @@ namespace QibaiDesktop
             } else {
                 help=TextFor("当前 Codex 账户的每周使用额度","Weekly allowance for the current Codex account");
             }
-            menuTitle.ToolTipText=help;
+            menuTitle.ToolTipText=displayName == name ? help : name + Environment.NewLine + help;
             menuTitle.AccessibleDescription=help;
         }
     }

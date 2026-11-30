@@ -97,6 +97,9 @@ namespace QibaiDesktop
                         g.DrawPath(pen,p);
                     }
                     g.DrawArc(pen,5,-8,5,7,275,72);
+                } else if(id=="rename") {
+                    g.DrawPolygon(pen,new[]{new PointF(-5.5f,5.5f),new PointF(-4.5f,1.5f),new PointF(2.5f,-5.5f),new PointF(5.5f,-2.5f),new PointF(-1.5f,4.5f)});
+                    g.DrawLine(pen,1,-4,4,-1);
                 } else if(id=="reset") {
                     g.DrawArc(pen,-5.5f,-5.5f,11,11,213,289);g.DrawLines(pen,new[]{new PointF(-6,-5),new PointF(-6,-1),new PointF(-2,-1)});
                 } else if(id=="tray") {

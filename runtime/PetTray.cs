@@ -30,9 +30,11 @@ namespace QibaiDesktop
                     if (e.Button == MouseButtons.Left) RestoreFromTray();
                 };
             }
-            trayRestore.Text = TextFor("显示绮白","Show Qibai");
+            string restoreCaption = TextFor("显示","Show ") + PetDisplayName;
+            trayRestore.Text = restoreCaption.Replace("&","&&");
+            trayRestore.AccessibleName = restoreCaption;
             trayQuit.Text = TextFor("退出桌宠","Quit");
-            trayIcon.Text = TextFor("绮白 · 单击显示桌宠","Qibai · Click to show");
+            trayIcon.Text = PetDisplayName + TextFor(" · 单击显示桌宠"," · Click to show");
             trayIcon.Visible = true;
             inTray = true;
             clock.Stop();

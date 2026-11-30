@@ -22,6 +22,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1 -SelfTes
 
 要换主题色，右键绮白，选择 **主题颜色 → 自定义颜色…**，选好颜色后确认。箭头按钮的描边、处理中的任务状态和额度条会一起换色。选择会保存在这台电脑上，想换回紫色时点 **主题颜色 → 恢复默认颜色**。
 
+**给桌宠取名。** 右键绮白，选择 **更改名字…**，输入喜欢的名字并点 **保存**。任务面板、右键菜单和系统托盘会立即显示新名字。名字只保存在这台电脑上，重启或切换菜单语言后也会保留。在同一窗口点 **恢复默认**，或清空后保存，中文界面会显示「绮白」，英文界面会显示「Qibai」。
+
 ### 可选 · 随 Codex 启动
 
 这个选项**默认关闭**。右键绮白，勾选 **随 Codex 启动**。下次从 Windows 开始菜单或任务栏上的快捷方式启动已安装的 Codex 桌面应用，绮白也会启动。只用 Codex 命令行时，可以手动打开 `Qibai.exe`。
@@ -45,7 +47,7 @@ python3 mac/qibai_bridge.py --list-channels
 
 ## 3. 在 Windows 上配对
 
-在 Windows 的解压目录打开 PowerShell，运行以下命令，按提示粘贴刚才的 UUID。`我的项目` 是桌宠面板里显示的名字，可以自己改。
+在 Windows 的解压目录打开 PowerShell，运行以下命令，按提示粘贴刚才的 UUID。把 `我的项目` 换成你想在任务面板里给**这条聊天**显示的名称。
 
 ```powershell
 $channel = Read-Host '粘贴 Mac 聊天的 UUID'

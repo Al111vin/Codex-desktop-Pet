@@ -127,7 +127,6 @@ namespace QibaiDesktop
                 if(IsEnglish==english)return;
                 IsEnglish=english;
                 RefreshLocalizedMenu();
-                UpdateQuotaTitle();
                 Save();
                 if(started)UpdatePetControls(time.ElapsedMilliseconds);
             };
@@ -136,8 +135,6 @@ namespace QibaiDesktop
         void RefreshLocalizedMenu()
         {
             Text=TextFor("绮白 · 桌宠","Qibai · Desktop Pet");
-            AccessibleName=Text;
-            menu.AccessibleName=TextFor("绮白选项","Qibai options");
             foreach(var entry in menuCaptions) {
                 string label=entry.Value[IsEnglish ? 1 : 0];
                 entry.Key.Text=label; entry.Key.AccessibleName=label;
@@ -146,6 +143,7 @@ namespace QibaiDesktop
             englishChoice.Checked=IsEnglish;
             toolbar.SetLanguage(IsEnglish);
             response.SetLanguage(IsEnglish);
+            RefreshPetName();
             if(reaction.Length!=0 && lastTapZone>=0)reaction=CurrentTapLine();
             UpdateActivityItem();
         }

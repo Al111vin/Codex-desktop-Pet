@@ -13,6 +13,7 @@ namespace QibaiDesktop
         public int left { get; set; }
         public int top { get; set; }
         public string language { get; set; }
+        public object petName { get; set; }
         // Keep the original JSON key so existing personal colors carry through upgrades.
         public object statusButtonColor { get; set; }
     }
@@ -67,6 +68,7 @@ namespace QibaiDesktop
 
             var settings = Program.ReadSettings(Path.Combine(dataFolder, "settings.json"));
             IsEnglish = settings != null && settings.language == "en";
+            customPetName = CleanPetName(settings == null ? null : settings.petName as string);
             sizeDip = settings == null ? DefaultHeight : Clamp(settings.sizeDip, MinHeight, MaxHeight);
             var screen = Screen.FromPoint(settings == null ? Cursor.Position : new Point(settings.left, settings.top));
             var area = screen.WorkingArea;
@@ -398,7 +400,7 @@ namespace QibaiDesktop
         {
             saveAfter = -1;
             Program.WriteAtomic(Path.Combine(dataFolder, "settings.json"), Program.Json.Serialize(
-                new Settings { sizeDip = sizeDip, left = Left, top = Top, language = IsEnglish?"en":"zh-CN",
+                new Settings { sizeDip = sizeDip, left = Left, top = Top, language = IsEnglish?"en":"zh-CN", petName = customPetName,
                     statusButtonColor = customThemeColor.HasValue ? "#" + (customThemeColor.Value.ToArgb() & 0xffffff).ToString("X6") : null }));
         }
         protected override void OnFormClosed(FormClosedEventArgs e)

@@ -63,6 +63,7 @@ namespace QibaiDesktop
             largerItem=Command("放大","Enlarge","plus",render,delegate {ResizeBy(1);});
             smallerItem=Command("缩小","Shrink","minus",render,delegate {ResizeBy(-1);});
             Command("恢复默认大小","Reset size","reset",render,delegate {SetHeight(DefaultHeight);});
+            Command("更改名字…","Rename pet…","rename",render,RenamePet);
             AddThemeColorMenu(render);
             AddLanguageMenu(render);
             startWithCodexItem=Command("随 Codex 启动","Start with Codex","codex-start",render,ToggleStartWithCodex);
@@ -201,7 +202,7 @@ namespace QibaiDesktop
         }
         void UpdatePetControls(long now)
         {
-            if(inTray || IsDisposed || toolbar==null || toolbar.IsDisposed)return;
+            if(inTray || editingPetName || IsDisposed || toolbar==null || toolbar.IsDisposed)return;
             if(lastPetLocation!=Location){lastPetLocation=Location;controlsScale=Native.DpiAt(new Point(Left+Width/2,Top+Height/2))/96f;}
             Point pointer=PetPointer();
             bool showControls = UpdateControlsHover(now, pointer);
